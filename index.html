@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arsala Khan · Fall 2026 Co-op Work Term Report · Poket</title>
+<meta name="description" content="Arsala Khan's Fall 2026 co-op work term at Poket: building a photo verification feature from design to production, fixing hard bugs, and shipping surveys in eight countries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d2621;
+    --ink-soft: #4a5750;
+    --paper: #f7f5ef;
+    --card: #ffffff;
+    --line: #e3e0d6;
+    --green: #2f6b4f;
+    --green-soft: #e6efe9;
+    --amber: #b86a1c;
+    --amber-soft: #f6eadb;
+    --red: #b3412e;
+    --radius: 14px;
+    --text: 42rem;
+    --wide: 68rem;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.7 "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--green); }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.15; margin: 0; }
+  h2 { font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 600; margin-bottom: 1rem; }
+  h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: .5rem; }
+  p { margin: 0 0 1rem; }
+  .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem; }
+  .text { max-width: var(--text); }
+  .kicker {
+    font: 600 .8rem/1 "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--green); margin-bottom: 1rem;
+  }
+  section { padding: 5rem 0; border-top: 1px solid var(--line); }
+
+  /* Navigation */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(247, 245, 239, .92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.5rem; }
+  nav .name { font: 600 1rem "Fraunces", serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  nav ul { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; overflow-x: auto; }
+  nav a.link { color: var(--ink-soft); text-decoration: none; font-size: .9rem; font-weight: 500; white-space: nowrap; }
+  nav a.link:hover { color: var(--green); }
+
+  /* Hero */
+  header.hero { padding: 6rem 0 4rem; }
+  .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: -.01em; max-width: 15ch; }
+  .hero h1 em { font-style: italic; color: var(--green); font-weight: 600; }
+  .hero .meta { margin: 1.5rem 0 2rem; color: var(--ink-soft); font-size: 1rem; }
+  .hero .meta strong { color: var(--ink); font-weight: 600; }
+  .hero .lede { font-size: 1.2rem; max-width: var(--text); }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem;
+    margin-top: 3rem; padding: 0; list-style: none;
+  }
+  .stats li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.2rem 1rem; }
+  .stats b { display: block; font: 700 2.1rem/1 "Fraunces", serif; color: var(--green); margin-bottom: .45rem; }
+  .stats span { font-size: .88rem; color: var(--ink-soft); line-height: 1.4; display: block; }
+
+  /* Employer */
+  .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start; }
+  .facts { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem; }
+  .facts h3 { font-size: 1.05rem; }
+  .facts dl { margin: 0; }
+  .facts dt { font-weight: 600; font-size: .92rem; margin-top: 1rem; }
+  .facts dd { margin: .15rem 0 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.55; }
+
+  /* Timeline */
+  .timeline { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .timeline li { position: relative; padding-top: 1.6rem; }
+  .timeline li::before { content: ""; position: absolute; top: .35rem; left: 0; right: -1rem; height: 3px; background: var(--line); }
+  .timeline li:last-child::before { right: 0; }
+  .timeline li::after { content: ""; position: absolute; top: 0; left: 0; width: .9rem; height: .9rem; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--paper); }
+  .timeline .month { font: 600 1.25rem "Fraunces", serif; }
+  .timeline p { font-size: .95rem; color: var(--ink-soft); margin: .4rem 0 0; line-height: 1.55; }
+
+  /* Feature */
+  .flow { list-style: none; padding: 0; margin: 2.5rem 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; counter-reset: step; }
+  .flow li {
+    counter-increment: step; position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.1rem 1rem 1rem; font-size: .93rem; line-height: 1.5;
+  }
+  .flow li::before {
+    content: counter(step); display: grid; place-items: center;
+    width: 1.8rem; height: 1.8rem; border-radius: 50%; margin-bottom: .6rem;
+    background: var(--green-soft); color: var(--green); font-weight: 600; font-size: .85rem;
+  }
+  .flow li:not(:last-child)::after {
+    content: "→"; position: absolute; right: -.68rem; top: 50%; transform: translateY(-50%);
+    color: var(--green); font-weight: 600; background: var(--paper); line-height: 1; padding: .1rem 0;
+  }
+  .flow b { display: block; color: var(--ink); margin-bottom: .2rem; }
+  .callout {
+    border-left: 4px solid var(--green); background: var(--green-soft);
+    padding: 1rem 1.25rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1.5rem 0;
+  }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0 0; }
+  figure { margin: 0; }
+  .shot { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: 0 10px 30px -18px rgba(29, 38, 33, .35); }
+  figcaption { font-size: .88rem; color: var(--ink-soft); margin-top: .7rem; line-height: 1.5; }
+  figcaption b { color: var(--ink); }
+
+  /* Work stories */
+  .story { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3rem; align-items: center; padding: 3rem 0; border-top: 1px dashed var(--line); }
+  .story:first-of-type { border-top: 0; padding-top: 1rem; }
+  .story .tag { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .6rem; border-radius: 999px; background: var(--amber-soft); color: var(--amber); margin-bottom: .8rem; }
+  .story.stack { grid-template-columns: 1fr; gap: 0; }
+  .wide-shot { margin-top: 1.5rem; }
+
+  /* Upload chart */
+  .chart { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem 1.5rem 1.2rem; }
+  .chart h4 { margin: 0 0 1.2rem; font-size: .95rem; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: .8rem; margin-bottom: 1rem; font-size: .88rem; }
+  .row .label { color: var(--ink-soft); line-height: 1.3; }
+  .track { position: relative; height: 1.6rem; background: #f1efe8; border-radius: 6px; }
+  .bar { position: absolute; top: 0; bottom: 0; border-radius: 6px; display: flex; align-items: center; padding: 0 .5rem; font-size: .78rem; font-weight: 600; color: #fff; white-space: nowrap; }
+  .bar.phone { left: 0; width: calc(4 / 36 * 100%); background: var(--green); }
+  .bar.tablet { left: calc(12 / 36 * 100%); width: calc(11 / 36 * 100%); background: var(--amber); }
+  .bar.slow { left: 0; width: 100%; background: repeating-linear-gradient(135deg, var(--red) 0 8px, #c4573f 8px 16px); }
+  .limit { position: absolute; top: -.4rem; bottom: -.4rem; left: calc(30 / 36 * 100%); border-left: 2px dashed var(--ink); }
+  .axis { display: grid; grid-template-columns: 8.5rem 1fr; gap: .8rem; font-size: .75rem; color: var(--ink-soft); }
+  .axis div { position: relative; height: 1rem; }
+  .axis div span { position: absolute; transform: translateX(-50%); }
+  .axis div span:first-child { transform: none; }
+  .legend { font-size: .82rem; color: var(--ink-soft); margin-top: .9rem; }
+  .legend i { display: inline-block; width: 1.1rem; border-top: 2px dashed var(--ink); vertical-align: middle; margin-right: .35rem; }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .skills > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; padding: 0; list-style: none; }
+  .chips li { font-size: .85rem; padding: .35rem .75rem; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
+  .skills .job .chips li { background: var(--green-soft); border-color: transparent; color: var(--green); font-weight: 500; }
+
+  /* Goals */
+  .goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+  .goal { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; }
+  .goal .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .8rem; }
+  .goal .num { font: 600 .78rem "Inter", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+  .badge { font-size: .75rem; font-weight: 600; padding: .25rem .6rem; border-radius: 999px; background: var(--green-soft); color: var(--green); white-space: nowrap; }
+  .badge.part { background: var(--amber-soft); color: var(--amber); }
+  .goal h3 { font-size: 1.15rem; }
+  .goal p { font-size: .95rem; color: var(--ink-soft); line-height: 1.6; }
+  .goal p:last-child { margin-bottom: 0; }
+
+  /* Lessons */
+  .lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2rem; }
+  .lesson { padding: 1.6rem; border-radius: var(--radius); background: var(--ink); color: #eef1ec; }
+  .lesson q { display: block; font: 600 1.35rem/1.3 "Fraunces", serif; margin-bottom: .7rem; quotes: "“" "”"; }
+  .lesson p { color: #b9c4bd; font-size: .93rem; margin: 0; line-height: 1.6; }
+
+  /* Closing */
+  .closing { background: var(--green); color: #f2f6f3; border-top: 0; }
+  .closing .kicker { color: #bfe0cd; }
+  .closing h2 { color: #fff; }
+  .closing p { color: #dfeae3; }
+  .thanks { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,.2); }
+  .thanks ul { padding-left: 1.1rem; margin: .5rem 0 0; }
+  .thanks li { margin-bottom: .4rem; color: #dfeae3; }
+  .thanks b { color: #fff; }
+  footer { padding: 2rem 0 3rem; font-size: .85rem; color: var(--ink-soft); }
+
+  @media (max-width: 860px) {
+    .two-col, .story, .pair, .skills, .lessons { grid-template-columns: 1fr; gap: 1.5rem; }
+    .timeline { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
+    .timeline li::before { right: 0; }
+    .flow { grid-template-columns: 1fr; }
+    .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -.95rem; transform: translateX(-50%); padding: 0 .3rem; }
+    nav ul { gap: 1rem; }
+    section { padding: 3.5rem 0; }
+  }
+  @media (max-width: 560px) {
+    nav .name { display: none; }
+    .timeline { grid-template-columns: 1fr; }
+    .row, .axis { grid-template-columns: 6rem 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <a class="name" href="#top">Arsala Khan</a>
+    <ul>
+      <li><a class="link" href="#poket">Poket</a></li>
+      <li><a class="link" href="#feature">Main project</a></li>
+      <li><a class="link" href="#work">My work</a></li>
+      <li><a class="link" href="#goals">Goals</a></li>
+      <li><a class="link" href="#lessons">Lessons</a></li>
+      <li><a class="link" href="#closing">Conclusion</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker">Co-op Work Term Report · Fall 2026</p>
+    <h1>Fifteen weeks, one feature from <em>sketch</em> to <em>production</em></h1>
+    <p class="meta"><strong>Arsala Khan</strong> · Bachelor of Computing, University of Guelph<br>
+      Software Engineering Co-op at <strong>Poket</strong> · September 8 – December 18, 2026 · Remote</p>
+    <p class="lede">This fall I worked as a software engineering co-op student at Poket, a company that builds apps for collecting survey data in the field. I designed and built a feature that automatically checks whether photos sent from the field show what they should, and took it all the way to production. Along the way I tracked down bugs that only appeared on slow devices, rebuilt parts of our automated testing, and set up surveys used in eight countries. This page is about what I built, and even more about what I learned building it.</p>
+    <ul class="stats">
+      <li><b>15</b><span>weeks, about 580 hours</span></li>
+      <li><b>41</b><span>pull requests, 38 merged</span></li>
+      <li><b>8</b><span>code repositories worked in</span></li>
+      <li><b>500+</b><span>automated tests written for my main feature</span></li>
+      <li><b>8</b><span>countries running surveys I set up</span></li>
+    </ul>
+  </div>
+</header>
+
+<section id="poket">
+  <div class="wrap two-col">
+    <div class="text">
+      <p class="kicker">The employer</p>
+      <h2>About Poket</h2>
+      <p>Poket is a cloud-based platform for collecting data in the field. Organizations use it to send surveys to people on the ground, such as community members, staff and partners. They answer on their phones, even without an internet connection, and the organization reviews and analyzes the answers.</p>
+      <p>The product has two halves. The <b>Field App</b> is the mobile app people use to fill in surveys, take photos and record audio. The <b>Portal</b> is the website where staff build surveys, review submissions and see results on dashboards. Behind both is a set of cloud services and databases.</p>
+      <p>That makes Poket a good place to learn full-stack software engineering: in one week I could touch a mobile screen, a web page, a backend service and a database, and see how a change in one affects the others.</p>
+    </div>
+    <aside class="facts" aria-label="Quick facts about Poket">
+      <h3>Quick facts</h3>
+      <dl>
+        <dt>Area of computing</dt>
+        <dd>Mobile and web development, cloud services, and data collection for organizations doing work in the community</dd>
+        <dt>Where it is used</dt>
+        <dd>This term alone, surveys I worked on ran in Africa, the Middle East, Asia and the Caribbean</dd>
+        <dt>Languages</dt>
+        <dd>Surveys run in several languages. I helped add Spanish (Dominican Republic) and built French surveys</dd>
+        <dt>Works offline</dt>
+        <dd>The Field App saves answers on the phone and sends them when it reconnects</dd>
+        <dt>How I worked</dt>
+        <dd>Fully remote, with a small engineering team, regular meetings with my supervisor, and every change reviewed before it shipped</dd>
+      </dl>
+    </aside>
+  </div>
+  <div class="wrap">
+    <ol class="timeline" aria-label="Term timeline">
+      <li><div class="month">September</div><p>Set up the apps, designed the photo-check screens, and dug into failing automated tests.</p></li>
+      <li><div class="month">October</div><p>Fixed photo uploads on slow devices and a dashboard crash, then built the photo-check backend.</p></li>
+      <li><div class="month">November</div><p>Launched Image Verification in production and set up surveys in eight countries.</p></li>
+      <li><div class="month">December</div><p>Built survey sync and new settings for the Global Impact Dashboard, and added Spanish.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="feature">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">Main project</p>
+      <h2>Image Verification</h2>
+      <p>Many surveys ask people to take a photo as proof: a house that was repaired, a crop that was planted, a pothole that needs fixing. Until now, staff had to open every photo by hand to check it. Image Verification checks each photo automatically against what the question asked for, and shows the result to staff and to the person who sent it.</p>
+      <p>I worked on every part of it. I started with mockups, then built the mobile screens, the database model, the backend service, the overnight job and the connections between them. Then I tested it on real phones and released it.</p>
+    </div>
+
+    <ol class="flow" aria-label="How Image Verification works">
+      <li><b>Photo taken</b>Someone answers a photo question in the Field App, online or offline.</li>
+      <li><b>Uploaded</b>The photo is saved to cloud storage with the submission.</li>
+      <li><b>Checked</b>It is checked overnight, or right away when staff click <i>Verify Now</i>.</li>
+      <li><b>Result saved</b>Passed or failed, with a confidence score and a reason.</li>
+      <li><b>Shown</b>Staff see it in the Portal and the sender sees it in the app.</li>
+    </ol>
+
+    <div class="callout text">
+      <b>The design decision I am proudest of:</b> the check only <i>flags</i> photos. A person still accepts or rejects every submission. Keeping the automatic result separate from the human review kept the feature helpful without letting it make decisions on its own.
+    </div>
+
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="images/verification-passed.jpg" width="600" height="712" alt="Portal submission showing a photo of a house with a green Image Verification Passed panel: confidence score 100%, expected content 'A house', reason 'A house is clearly visible in the photo.'"></div>
+        <figcaption><b>Passed.</b> The question expected a house, and the photo shows one. Staff can expand the panel to see the score and the reason.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="images/verification-failed.jpg" width="600" height="712" alt="Portal submission showing a photo of a lamp indoors with a red Image Verification Failed panel: confidence score 98%, expected content 'A house', reason 'The photo shows a lit lamp and furnishings indoors, not a house.'"></div>
+        <figcaption><b>Failed.</b> One of my test photos: a lamp in my room instead of a house. The reason tells staff exactly why it was flagged.</figcaption>
+      </figure>
+    </div>
+
+    <div class="text" style="margin-top:2.5rem">
+      <h3>What made it hard</h3>
+      <p>Writing the code was not the hardest part. Connecting it was. The first time I tested the whole flow on a real phone, nothing happened. A deployment setting was missing. Then the app saved photos in a different storage location from the one the checker read. Then an access key had expired. I also caught a race condition, where the overnight job and a manual <i>Verify Now</i> could pick up the same photo at the same time.</p>
+      <p>Each problem was small once I found it, but finding it meant following one photo through the app, the API, the queue, the database and back. I learned to stop calling a feature "done" when the pull request merged. It is done when a real photo, taken on a real phone, shows the right result on the other end.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">Job description</p>
+      <h2>What else I worked on</h2>
+      <p>Most weeks mixed new features with investigating problems. Here are the pieces of work that taught me the most.</p>
+    </div>
+
+    <article class="story">
+      <div>
+        <span class="tag">Debugging</span>
+        <h3>The upload that only failed on the tablet</h3>
+        <p>Photos sometimes failed to upload from one of our Android tablets, with an error that just said <code>undefined</code>. My first guess was a problem with the tablet itself.</p>
+        <p>I added timing logs and found the real pattern: uploads took about 4 seconds on a phone but 12 to 23 seconds on the slower tablet, close to the app's fixed 30-second limit. To prove it, I used a network proxy to slow the connection down. With a slow network, the same failure happened on the phone too. The cause was the timeout, not the tablet.</p>
+        <p>I replaced the fixed limit with one that resets as long as the upload keeps making progress. I also made sure a failed upload reports a clear error and is properly cancelled. I tested it on Android phones, the tablet and iOS before it merged.</p>
+      </div>
+      <figure class="chart" aria-label="Chart comparing photo upload times">
+        <h4>Photo upload time vs. the old 30-second limit</h4>
+        <div class="row"><span class="label">Phone, normal network</span><div class="track"><div class="bar phone">~4 s</div><div class="limit"></div></div></div>
+        <div class="row"><span class="label">Tablet, normal network</span><div class="track"><div class="bar tablet">12–23 s</div><div class="limit"></div></div></div>
+        <div class="row"><span class="label">Either device, slow network</span><div class="track"><div class="bar slow">over 30 s: failed</div><div class="limit"></div></div></div>
+        <div class="axis"><span></span><div><span style="left:0">0 s</span><span style="left:calc(10 / 36 * 100%)">10 s</span><span style="left:calc(20 / 36 * 100%)">20 s</span><span style="left:calc(30 / 36 * 100%)">30 s</span></div></div>
+        <p class="legend"><i></i>The old fixed limit. My measurements, taken while investigating the bug.</p>
+      </figure>
+    </article>
+
+    <article class="story">
+      <div>
+        <span class="tag">Testing</span>
+        <h3>When a failing test is really a bug</h3>
+        <p>I spent my first weeks running our automated test suites and sorting out why tests failed. My early reports focused on the last error in each test. I soon learned the real cause is usually the <i>first</i> step that goes wrong: one login problem was behind failures that looked like broken filters, downloads and maps.</p>
+        <p>Some "test failures" were real bugs. A dashboard that crashed after login turned out to be duplicate keys sent to the database. I traced it through the Portal, the API and the database, fixed it in two pull requests with 78 automated tests, and reran the failing tests to prove the fix.</p>
+      </div>
+      <div class="facts">
+        <h3>Testing work this term</h3>
+        <dl>
+          <dt>Root causes over symptoms</dt>
+          <dd>Rewrote shared test steps so one fix repaired many tests at once</dd>
+          <dt>Error review</dt>
+          <dd>Grouped 65 backend errors from the last 90 days into 15 causes, each with a suggested fix</dd>
+          <dt>Tests on every change</dt>
+          <dd>Built a 10-test suite for the Global Impact Dashboard and moved it into the code repository, so it now runs on every pull request</dd>
+          <dt>Safe upgrades</dt>
+          <dd>Tested a mobile database upgrade on a real phone and confirmed all 277 saved submissions survived</dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="story stack">
+      <div class="text">
+        <span class="tag">Feature</span>
+        <h3>Global Impact Dashboard</h3>
+        <p>Some organizations run separate projects in many countries and want to see the results together. The Global Impact Dashboard combines outcomes from every project, grouped by region.</p>
+        <p>I led <b>survey sync</b>: when projects word their outcome questions differently, it finds the matching survey and question in each project and asks staff to confirm when it is unsure. I also redesigned the dashboard's settings page, replacing typed IDs with dropdowns, after presenting several designs to my supervisor. I added checks that stop duplicate regions.</p>
+      </div>
+      <figure class="wide-shot">
+        <div class="shot"><img src="images/global-dashboard.jpg" width="1800" height="1017" alt="Global Impact Dashboard with test data: 5 verified outcomes across 2 regions, bar charts of outcomes by category and per month, a region overview table, and the Sync surveys and Edit regions buttons."></div>
+        <figcaption><b>The dashboard with my test data.</b> The <i>Sync surveys</i> button opens the sync flow I built.</figcaption>
+      </figure>
+      <figure class="wide-shot">
+        <div class="shot"><img src="images/anchor-settings.jpg" width="1800" height="383" alt="Redesigned Global dashboard settings on a test project, with a Dashboard anchor toggle and Grouping fields for key and label."></div>
+        <figcaption><b>The redesigned dashboard settings</b>, shown on a test project. One "anchor" project holds the settings for every project in the organization.</figcaption>
+      </figure>
+    </article>
+
+    <article class="story">
+      <div>
+        <span class="tag">Client work</span>
+        <h3>Surveys in eight countries</h3>
+        <p>In November I set up repeating weekly and monthly surveys for an international nonprofit, with six surveys in each of eight countries, plus French versions for four of them. I checked every question against the client's design, tested on Android and iPhone (including answers sent offline), and fixed a time-zone problem that shifted every start date by a day.</p>
+        <p>In December I built surveys for a new client in the Dominican Republic. I added Dominican Spanish to the Portal and fixed the Translate button, which failed on long surveys because the translation service limits how much text can be sent at once.</p>
+      </div>
+      <div class="facts">
+        <h3>Why this mattered to me</h3>
+        <dl>
+          <dt>Real deadlines</dt>
+          <dd>The surveys had a fixed launch date, and participants were waiting</dd>
+          <dt>Real people</dt>
+          <dd>A wrong date or a missing question would have reached actual participants, so I checked everything twice</dd>
+          <dt>Real languages</dt>
+          <dd>Automatic translation got a community name wrong, so I corrected it using the client's own wording</dd>
+        </dl>
+      </div>
+    </article>
+
+    <div class="text" style="margin-top:3rem">
+      <h3>Skills: from class and on the job</h3>
+      <p>School gave me the foundations, but most of the tools were new to me and I learned them on the job.</p>
+    </div>
+    <div class="skills">
+      <div>
+        <h3>Brought from class</h3>
+        <ul class="chips">
+          <li>Programming fundamentals</li><li>Data structures</li><li>Databases and SQL</li>
+          <li>Debugging</li><li>Version control basics</li><li>Software design</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>Learned on the job</h3>
+        <ul class="chips">
+          <li>React Native</li><li>Angular</li><li>Python backend services</li><li>AWS (S3, SQS, DynamoDB)</li>
+          <li>Database migrations</li><li>Sentry</li><li>testRigor</li><li>Playwright</li><li>GitHub Actions</li>
+          <li>Charles Proxy</li><li>Code review</li><li>Testing on real devices</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="goals">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">Goals and learning outcomes</p>
+      <h2>Did I meet my goals?</h2>
+      <p>I set five learning goals at the start of the term. Poket's product spans a mobile app, a website and cloud services, so I chose goals that would make me useful across all three: React Native for mobile, because one codebase serves both Android and iPhone; the backend and cloud services that tie the apps together; and the testing tools that keep it all working. I met four goals fully and most of the fifth.</p>
+    </div>
+    <div class="goals">
+      <article class="goal">
+        <div class="top"><span class="num">Goal 1 · Technological literacy</span><span class="badge part">Mostly met</span></div>
+        <h3>Build mobile screens that work on phones and tablets</h3>
+        <p>I tested the Field App on two Android phones, an Android tablet and the iOS Simulator, and my mobile changes passed review and merged. I did less layout work than I planned, because my tasks were more about how the app behaves on slower devices.</p>
+        <p>What I took away: test on the slowest device first, and change one thing at a time to prove the cause.</p>
+      </article>
+      <article class="goal">
+        <div class="top"><span class="num">Goal 2 · Problem solving</span><span class="badge">Met</span></div>
+        <h3>Design and build Image Verification across the app, Portal and backend</h3>
+        <p>I took the feature from mockups to production, handled the pending, failed and error states, and covered it with more than 500 automated tests. It now works in production on Android and iPhone.</p>
+        <p>What I took away: "merged", "deployed" and "working" are three different things.</p>
+      </article>
+      <article class="goal">
+        <div class="top"><span class="num">Goal 3 · Teamwork</span><span class="badge">Met</span></div>
+        <h3>Work like a professional development team</h3>
+        <p>All my work went through feature branches and reviewed pull requests. I coordinated a shared data format with a teammate, split the survey sync work clearly, and caught two changes that both claimed the same database version.</p>
+        <p>What I took away: I once built six surveys when two were wanted. Now I confirm the plan before I build.</p>
+      </article>
+      <article class="goal">
+        <div class="top"><span class="num">Goal 4 · Problem solving</span><span class="badge">Met</span></div>
+        <h3>Test and validate production software</h3>
+        <p>I learned to separate test problems from real application bugs, used error tracking and the source code to find root causes, and moved checks into tests that run on every pull request.</p>
+        <p>What I took away: the last error in a test is rarely the real one.</p>
+      </article>
+      <article class="goal">
+        <div class="top"><span class="num">Goal 5 · Technological literacy</span><span class="badge">Met</span></div>
+        <h3>Use modern development tools and automation well</h3>
+        <p>I used development tools to explore unfamiliar code and draft tests, and I followed a clear process: plan, get approval, build and test, then review everything before committing. I treated every tool's output as a first draft to check, never as the final answer.</p>
+        <p>What I took away: a tool saves time only once you have checked what it produced.</p>
+      </article>
+    </div>
+    <div class="callout text" style="margin-top:2rem">
+      <b>Looking ahead to my next work term:</b> the skills I built here carry over to any software job. I can trace a problem through a whole system, prove a fix before calling it done, and work through code review with a team. Next time I want to finish what I only partly reached in Goal 1, doing more screen layout work for different device sizes, and to measure how much time my development tools actually save me.
+    </div>
+  </div>
+</section>
+
+<section id="lessons">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">Reflection</p>
+      <h2>What I would tell myself on day one</h2>
+    </div>
+    <div class="lessons">
+      <div class="lesson"><q>The last error is rarely the real one.</q><p>Whether it was a failing test or a blank error page, the cause was almost always earlier in the chain. Following the problem backwards saved me hours.</p></div>
+      <div class="lesson"><q>Done means working on a real device.</q><p>My biggest feature still had four problems left after it merged. Now I test end to end before I call anything finished.</p></div>
+      <div class="lesson"><q>Ask before you build.</q><p>A five-minute question to my supervisor would have saved a day of rebuilding surveys. Confirming the plan first is part of the job.</p></div>
+      <div class="lesson"><q>Prove the cause, don't guess it.</q><p>The "tablet bug" was a network timeout. Measuring and reproducing problems on purpose made my fixes far more convincing in review.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="closing" class="closing">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">Conclusion</p>
+      <h2>What I hope you take away</h2>
+      <p>This term I went from setting up the code on my laptop to releasing a feature that real organizations use. I built Image Verification end to end, fixed bugs that crossed the mobile app, the website and the database, and set up surveys that people in eight countries now answer each week.</p>
+      <p>If someone described this page in one sentence, I would want them to say: <i>"Arsala can take a feature from an idea to production, and knows how to find out why something is broken."</i> I am leaving this work term more confident, more careful, and much better at asking the right question before writing the first line of code.</p>
+    </div>
+    <div class="thanks text">
+      <h3 style="color:#fff">Acknowledgments</h3>
+      <ul>
+        <li><b>Naba</b>, my supervisor, for careful code reviews, clear decisions and trusting me with a feature from start to finish.</li>
+        <li><b>Omar</b>, for being a great teammate on design, testing and the Global Impact Dashboard.</li>
+        <li><b>Kamil</b>, for product feedback that made the designs simpler and better.</li>
+        <li>The <b>Poket team</b>, for making a remote co-op feel like being part of the team, and the <b>University of Guelph Co-op</b> office for making the placement possible.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Arsala Khan · Fall 2026 co-op work term report · University of Guelph, Bachelor of Computing. Screenshots show test data only.
+  </div>
+</footer>
+
+</body>
+</html>
